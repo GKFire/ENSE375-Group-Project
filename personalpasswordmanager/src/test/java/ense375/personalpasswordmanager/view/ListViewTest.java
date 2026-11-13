@@ -97,7 +97,7 @@ class ListViewTest {
     void listLogins_showsEveryLoginWithItsId() 
     {
         viewWithInput("0\n").listLogins();
-        assertTrue(printed().contains("1.Steve - example.com"));
+        assertTrue(printed().contains("0.Steve - example.com"));
     }
 
     @Test
@@ -122,14 +122,14 @@ class ListViewTest {
     //to list logins also to edit or delete logins
     void listLogins_openThenEditOrDeleteUsesThatId() 
     {
-        viewWithInput("1\ne\n1\nd\n1\n\n0\n").listLogins();
-        assertEquals(List.of("show:1", "edit:1", "show:1", "delete:1", "show:1"), entryView.calls);
+        viewWithInput("0\ne\nb\n0\nd\n0\nQ\n").listLogins();
+        assertEquals(List.of("show:0", "edit:0", "back:0", "show:0", "delete:0", "show:0"), entryView.calls);
     }
 
     @Test
     void listLogins_unknownIdOrTextOpensNothing() 
     {
-        viewWithInput("99\nabc\n0\n").listLogins();
+        viewWithInput("99\nabc\nQ\n").listLogins();
         assertTrue(entryView.calls.isEmpty());
         assertTrue(printed().contains("No login with that ID"));
         assertTrue(printed().contains("Unknown option"));

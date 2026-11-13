@@ -90,6 +90,11 @@ class ProgramViewTest {
             public boolean initDatabase(String key) {
                 return key.equals("secret123");
             }
+            
+            @Override
+            public boolean readDatabase() {
+            	return true;
+            }
 
             @Override
             public boolean saveToDatabase() {

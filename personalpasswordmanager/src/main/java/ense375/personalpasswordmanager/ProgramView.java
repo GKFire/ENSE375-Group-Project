@@ -9,7 +9,6 @@ import ense375.personalpasswordmanager.view.ListView;
 //ProgramView: the top of the view layer.
 
 public class ProgramView {
-    private final ProgramPresenter presenter;
     private final ListView listview;
     private final AuthView authview;
     private final PrintStream out;
@@ -41,7 +40,6 @@ public class ProgramView {
     //Creates a ProgramView with every collaborator injected 
     public ProgramView(ProgramPresenter presenter, AuthView authview, ListView listview, PrintStream out) 
     {
-        this.presenter = presenter;
         this.authview = authview;
         this.listview = listview;
         this.out = out;

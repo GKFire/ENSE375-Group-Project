@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,8 +18,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ense375.personalpasswordmanager.ProgramPresenter;
-import ense375.personalpasswordmanager.model.LoginEntry;
-import ense375.personalpasswordmanager.model.TextLogin;
 
 
 // Tests for Entry View to create, show, edit and delete one login
@@ -43,14 +43,14 @@ class EntryViewTest {
         public int createNewTextLogin(String username, String password, String website) 
         {
             textLogin = username + "|" + password + "|" + website;
-            return entryToReturn;
+            return entryToReturn++;
         }
 
         @Override
         public int createNewTOTPLogin(String username, String secretKey, String website, List<String> recoveryKeys) 
         {
             totpLogin = username + "|" + secretKey + "|" + website + "|" + recoveryKeys;
-            return entryToReturn;
+            return entryToReturn++;
         }
 
         @Override
@@ -63,6 +63,11 @@ class EntryViewTest {
         public Map<String, String> getLogin(int entryId) 
         {
             return loginToShow;
+        }
+        
+        @Override
+        public List<String> getLogins() {
+        	return Arrays.asList(textLogin, totpLogin);
         }
 
         @Override
@@ -185,7 +190,12 @@ class EntryViewTest {
     @Test
     void editExistingLogin_sendsOnlyTheChangedFields() 
     {
-        assertTrue(viewWithInput("bob\n\n\n").editExistingLogin(3));
+    	presenter.loginToShow = new HashMap<String, String>();
+    	presenter.loginToShow.put("username", "username");
+    	presenter.loginToShow.put("password", "password");
+    	presenter.loginToShow.put("type", "text");
+    	
+        assertTrue(viewWithInput("bob\n\n").editExistingLogin(3));
 
         assertEquals(3, presenter.editedId);
         assertEquals(Map.of("username", "bob"), presenter.editChanges);

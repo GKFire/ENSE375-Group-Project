@@ -132,6 +132,7 @@ public class EntryView {
     public boolean editExistingLogin(int entryId) {
     	
     	Map<String, String> entry = presenter.getLogin(entryId);
+    	if (entry == null) return false;
     	
     	Map<String, String> changes = new HashMap<String, String>();
     	
@@ -143,7 +144,7 @@ public class EntryView {
         do {
         	username = promptUserInput("New username/email (no spaces, '_' '-' '+' allowed in username): ");
         } while (!username.isBlank() && !ProgramPresenter.validUsernameOrEmail(username));
-        if (!username.isEmpty()) changes.put(ProgramPresenter.USERNAME, username);
+        if (!username.isBlank()) changes.put(ProgramPresenter.USERNAME, username);
         
         
         if (entry.get(ProgramPresenter.TYPE).equals(ProgramPresenter.TEXT_TYPE)) {
@@ -151,7 +152,7 @@ public class EntryView {
         	do {
         		password = promptUserInput("New password (min: 8 length, 1 upper-case, 1 special, 1 digit): ");
         	} while (!password.isBlank() && !ProgramPresenter.validPassword(password));
-        	if (!password.isEmpty()) changes.put("password", password);
+        	if (!password.isBlank()) changes.put("password", password);
         	
         } else {
         	List<String> current_recovery_keys = new ArrayList<String>();

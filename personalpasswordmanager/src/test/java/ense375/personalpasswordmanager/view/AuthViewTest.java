@@ -31,11 +31,18 @@ class AuthViewTest {
         keysTried = new ArrayList<>();
         presenter = new ProgramPresenter() 
         {
+        	boolean authenticated = false;
             @Override
             public boolean initDatabase(String key) 
             {
                 keysTried.add(key);
+                if (key.equals("secret123")) authenticated = true;
                 return key.equals("secret123");
+            }
+            
+            @Override
+            public boolean readDatabase() {
+            	return authenticated;
             }
         };
     }
