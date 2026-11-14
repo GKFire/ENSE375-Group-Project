@@ -21,9 +21,14 @@ public class TextLogin extends LoginEntry {
 	
 	public boolean updatePassword(String password) {
 		this.password = password;
+		this.updateLastModified();
 		return true;
 	}
 	
+	/**
+	 * Check if two TextLogin instances are equal (primarily used in Testing Suite)
+	 * 
+	 */
 	@Override
 	public boolean equals(Object o) {
 		

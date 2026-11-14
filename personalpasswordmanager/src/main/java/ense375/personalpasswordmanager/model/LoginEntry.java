@@ -23,6 +23,7 @@ public abstract class LoginEntry {
 	
 	public void updateUsername(String username) {
 		this.username = username;
+		this.updateLastModified();
 	}
 	
 	public String getWebsiteDomain() {

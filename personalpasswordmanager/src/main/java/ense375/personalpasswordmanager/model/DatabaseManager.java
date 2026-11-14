@@ -25,6 +25,12 @@ public class DatabaseManager {
 	
 	private String HEADER = "Personal Password Manager - ".concat(System.getProperty("user.name"));
 	
+	/**
+	 * 
+	 * Initialize a DatabaseManager instance. Creates the necessary folders to the database if they do not exist
+	 * 
+	 * @param datafile the Path to the database file for the program.
+	 */
 	public DatabaseManager(Path datafile) {
 		this.database = datafile.toAbsolutePath().toFile();
 		if (!database.getParentFile().exists()) database.getParentFile().mkdirs();
@@ -34,6 +40,12 @@ public class DatabaseManager {
 		return database.exists();
 	}
 	
+	/**
+	 * Check that the user-generated PrimaryKey instance successfully decrypts the database contents. (Password checker)
+	 * 
+	 * @param key PrimaryKey instance obtained from the ProgramPresenter
+	 * @return true if the key successfully decrypts the database header contents, or if the database was newly created. Otherwise, return false.
+	 */
 	public boolean validateKey(PrimaryKey key) {
 		if (key == null) return false;
 		try {
@@ -55,6 +67,11 @@ public class DatabaseManager {
 		}
 	}
 	
+	/**
+	 * 
+	 * @param key
+	 * @return
+	 */
 	public List<LoginEntry> readDatabase(PrimaryKey key) {
 		if (key == null) return null;
 		ArrayList<String> database_buffer = new ArrayList<String>();

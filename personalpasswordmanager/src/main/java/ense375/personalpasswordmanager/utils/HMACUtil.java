@@ -7,6 +7,11 @@ import java.util.Arrays;
 
 import org.apache.commons.codec.binary.Base32;
 
+/**
+ * 
+ * The HMACUtil class is used for performing both HMAC SHA-1 based encoding and HOTP SHA-1 based password generation.
+ * 
+ */
 public class HMACUtil {
 	
 	private static Base32 base32 = Base32.builder().get();
@@ -70,6 +75,12 @@ public class HMACUtil {
 		return null;
 	}
 	
+	/**
+	 * convert a String-type key into the appropriate byte array of length 64
+	 * 
+	 * @param key String key
+	 * @return 64 byte array of key. If the String key length is greater than 64, perform SHA-1 hash to reduce to 40 bytes then extend to 64.
+	 */
 	public static byte[] convertStringKey(String key) {
 		if (key.length() == KEY_LENGTH) return base32.decode(key);
 		if (key.length() > KEY_LENGTH) {
@@ -83,6 +94,12 @@ public class HMACUtil {
 		else return Arrays.copyOf(base32.decode(key), KEY_LENGTH);
 	}
 	
+	/**
+	 * 
+	 * @param first left-most primitive byte array
+	 * @param second right-most primitive byte array
+	 * @return The concatenation of the two byte arrays, or return null if either byte array arguments are null.
+	 */
 	public static byte[] concatByteArrays(byte[] first, byte[] second) {
 		if (first == null) return null;
 		if (second == null) return null;

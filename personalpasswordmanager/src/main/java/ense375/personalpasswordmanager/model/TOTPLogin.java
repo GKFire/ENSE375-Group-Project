@@ -30,16 +30,25 @@ public class TOTPLogin extends LoginEntry {
 	
 	public void setRecoveryKeys(List<String> recovery_keys) {
 		this.recovery_keys = new ArrayList<String>(recovery_keys);
+		this.updateLastModified();
 	}
 	
 	public boolean addRecoveryKey(String recovery_key) {
-		return this.recovery_keys.add(recovery_key);
+		boolean result = this.recovery_keys.add(recovery_key);
+		if (result) this.updateLastModified();
+		return result;
 	}
 	
 	public boolean removeRecoveryKey(String recovery_key) {
-		return this.recovery_keys.remove(recovery_key);
+		boolean result = this.recovery_keys.remove(recovery_key);
+		if (result) this.updateLastModified();
+		return result;
 	}
 	
+	/**
+	 * Check if two TOTPLogin instances are equal (primarily used in Testing Suite)
+	 * 
+	 */
 	@Override
 	public boolean equals(Object o) {
 		if (o == this) return true;

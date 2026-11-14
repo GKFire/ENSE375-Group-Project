@@ -24,11 +24,21 @@ public class PrimaryKey {
 	private Key primaryKey;
 	private Cipher cipher;
 	
+	/**
+	 * 
+	 * @param password A non-null string password in plain-text
+	 * @return A new PrimaryKey instance using the password provided, or null if the password provided was null.
+	 */
 	public static PrimaryKey derriveKey(String password) {
 		if (password == null) return null;
 		return new PrimaryKey(password);
 	}
 	
+	/**
+	 * construct both the Secret Key and the Cipher with respect to the password given as it's argument.
+	 * 
+	 * @param userpassword The user-provided string
+	 */
 	private PrimaryKey(String userpassword) {
 		try {
 			MessageDigest digest = MessageDigest.getInstance(HASH);
@@ -45,6 +55,12 @@ public class PrimaryKey {
 		}
 	}
 	
+	/**
+	 * utilize the instance's cipher to perform encryption on the given string
+	 * 
+	 * @param input plain-text string
+	 * @return AES encrypted string of input, or null if the input given is null
+	 */
 	public String encrypt(String input) {
 		if (input == null) return null;
 		try {
@@ -60,6 +76,12 @@ public class PrimaryKey {
 		return null;
 	}
 	
+	/**
+	 * utilize the instance's cipher to perform encryption on the given string
+	 * 
+	 * @param AES encrypted string from the same derived key
+	 * @return plain-text string of input, or null if the input given is null or the input was not of the expected block-size (occurs if the input was encrypted from a different key)
+	 */
 	public String decrypt(String input) {
 		if (input == null) return null;
 		try {
