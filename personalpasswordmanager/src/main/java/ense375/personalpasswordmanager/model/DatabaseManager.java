@@ -68,9 +68,10 @@ public class DatabaseManager {
 	}
 	
 	/**
+	 * read the database using the primary key to decrypt the lines of the file, and return a list of object structured login entries
 	 * 
-	 * @param key
-	 * @return
+	 * @param key primary key used by the ProgramPresenter; for decrypting the contents of the database file
+	 * @return the list of login entries extracted from the database file; contents of each login entry remain encrypted. Or null if the database could not be read
 	 */
 	public List<LoginEntry> readDatabase(PrimaryKey key) {
 		if (key == null) return null;
@@ -103,6 +104,12 @@ public class DatabaseManager {
 		return entries;
 	}
 	
+	/**
+	 * write to the database using the primary key to encrypt the string representations of each login entry
+	 * 
+	 * @param key primary key used by the ProgramPresenter; for encrypting the contents of the database file
+	 * @return true if the database was successfully written and encrypted to, false otherwise
+	 */
 	public boolean writeDatabase(List<LoginEntry> entries, PrimaryKey key) {
 		if (key == null) return false;
 		ArrayList<String> database_buffer = new ArrayList<String>();
@@ -122,6 +129,13 @@ public class DatabaseManager {
 		return true;
 	}
 	
+	/**
+	 *  Convert the given login entry into the specific string representation for the database to write to the database file
+	 * 
+	 * @param entry the login entry to be converted into string form
+	 * @return string representation of the login entry for encrypting, then writing to the database
+	 * 
+	 */
 	public static String formatEntryForDatabaseWrite(LoginEntry entry) {
 		if (entry == null) return null;
 		if (entry instanceof TOTPLogin) {
@@ -133,6 +147,13 @@ public class DatabaseManager {
 		}
 	}
 	
+	/**
+	 *  Convert the given string representation of a login entry into a proper LoginEntry object instance
+	 * 
+	 * @param buffer the string value of the login entry from the database
+	 * @return The generated LoginEntry object instance containing the data extracted from the string value. null if the string value is not of a valid structure
+	 * 
+	 */
 	public static LoginEntry extractLoginEntryFromDatabaseEntry(String buffer) {
 		if (buffer == null) return null;
 		if (Pattern.matches(TEXT_ENTRY_REGEX, buffer)) {

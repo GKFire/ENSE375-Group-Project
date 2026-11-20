@@ -50,6 +50,10 @@ public abstract class LoginEntry {
 		return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(this.created.getTime());
 	}
 	
+	/**
+	 * Check if two LoginEntrys instances are equal (primarily used in Testing Suite)
+	 * 
+	 */
 	@Override
 	public boolean equals(Object o) {
 		if (o == this) return true;

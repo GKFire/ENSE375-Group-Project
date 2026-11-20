@@ -41,6 +41,13 @@ public class ProgramPresenter {
 	protected DatabaseManager database;
 	private PrimaryKey key;
 
+	/**
+	 * 
+	 * Creates a new instance of the ProgramPresenter, and automatically initializes a DatabaseManager instance
+	 * where the database file path is located in the user's ~/.config/ENSE375/PersonalManager/ folder if on Linux or MacOS or *BSD, or
+	 * ~/Documents/ENSE375/PersonalManager/ if on Windows.
+	 * 
+	 */
 	public ProgramPresenter() {
 		logins = new ArrayList<LoginEntry>();
 		
@@ -57,10 +64,23 @@ public class ProgramPresenter {
 		key = null;
 	}
 	
+	/**
+	 * Returns the database access state of the ProgramPresenter.
+	 * 
+	 * @return true if the Presenter's key has been initialized (thus we have access to the database), false otherwise
+	 */
 	private boolean databaseInitialized() {
 		return key != null;
 	}
 	
+	/**
+	 * 
+	 * Initialize connection to the database file for the ProgramPresenter
+	 * 
+	 * @param user_password the password string supplied by the user to attempt to decrypt the database file
+	 * @return true if the file was successfully decrypted and accessible. False otherwise, or if the database was already initialized.
+	 * 
+	 */
 	public boolean initDatabase(String user_password) {
 		if (user_password == null) return false;
 		if (user_password.equals("")) return false;
@@ -71,11 +91,25 @@ public class ProgramPresenter {
 		return true;
 	}
 	
+	/**
+	 * 
+	 * save the current list of LoginEntrys to the database file
+	 * 
+	 * @return true if the database was successfully written to, false otherwise.
+	 * 
+	 */
 	public boolean saveToDatabase() {
 		if (!databaseInitialized()) return false;
 		return database.writeDatabase(logins, key);
 	}
-	
+
+	/**
+	 * 
+	 * read the current list of LoginEntrys to the database file, and overwrite the current list with the newly obtained list of logins
+	 * 
+	 * @return true if the database was successfully read from, false otherwise.
+	 * 
+	 */
 	public boolean readDatabase() {
 		if (!databaseInitialized()) return false;
 		List<LoginEntry> logins = database.readDatabase(key);
@@ -84,6 +118,13 @@ public class ProgramPresenter {
 		return true;
 	}
 	
+	/**
+	 * 
+	 * convert the list of LoginEntrys into a high-level string representation list.
+	 * 
+	 * @return A string list of high-level login entry information, or null if the database was not previously initialized
+	 * 
+	 */
 	public List<String> getLogins() {
 		if (!databaseInitialized()) return null;
 		List<String> list = new ArrayList<String>();
@@ -91,6 +132,15 @@ public class ProgramPresenter {
 		return list;
 	}
 	
+	/**
+	 * 
+	 * convert the login entry specified by the entry_id into a Map list containing keys and their associated decrypted values.
+	 * Look at the static final String definitions for the accessible keys.
+	 * 
+	 * @param entry_id the id of the login entry to obtain all decrypted information from
+	 * @return A string list of high-level login entry information, or null if the database was not previously initialized
+	 * 
+	 */
 	public Map<String, String> getLogin(int entry_id) {
 		if (!databaseInitialized()) return null;
 		if (entry_id < 0 || entry_id >= logins.size()) return null;
@@ -120,6 +170,16 @@ public class ProgramPresenter {
 		return output;
 	}
 	
+	/**
+	 * 
+	 * create a new Text login entry to the database
+	 * 
+	 * @param username username string
+	 * @param password password string
+	 * @param website website string
+	 * @return -1 if any of the inputs are of an invalid form, otherwise the index id of the newly created Text login entry.
+	 * 
+	 */
 	public int createNewTextLogin(String username, String password, String website) {
 		if (!databaseInitialized()) return -1;
 		if (!validUsernameOrEmail(username)) return -1;
@@ -129,6 +189,17 @@ public class ProgramPresenter {
 		return -1;
 	}
 	
+	/**
+	 * 
+	 * create a new TOTP login entry to the database
+	 * 
+	 * @param username username string
+	 * @param secret_key secret_key string
+	 * @param website website string
+	 * @param recovery_keys list of recovery keys
+	 * @return -1 if any of the inputs are of an invalid form, otherwise the index id of the newly created TOTP login entry.
+	 * 
+	 */
 	public int createNewTOTPLogin(String username, String secret_key, String website, List<String> recovery_keys) {
 		if (!databaseInitialized()) return -1;
 		if (!validUsernameOrEmail(username)) return -1;
@@ -140,6 +211,14 @@ public class ProgramPresenter {
 		return -1;
 	}
 	
+	/**
+	 * 
+	 * delete a login entry from the database file.
+	 * 
+	 * @param entry_id the id of the login entry to be deleted
+	 * @return true if the login entry was removed and changes saved to the database file, otherwise false
+	 * 
+	 */
 	public boolean deleteLogin(int entry_id) {
 		if (!databaseInitialized()) return false;
 		if (entry_id < 0 || entry_id >= logins.size()) return false;
@@ -147,6 +226,15 @@ public class ProgramPresenter {
 		return saveToDatabase();
 	}
 	
+	/**
+	 * 
+	 * take in a Map object of changes to be made to a login entry specified by the entry_id.
+	 * 
+	 * @param entry_id the id of the login entry to modify the data of
+	 * @param changes the key/values to be set to the login entry specified
+	 * @return true if the login entry was successfully modified, false otherwise.
+	 * 
+	 */
 	public boolean editExistingLogin(int entry_id, Map<String, String> changes) {
 		if (!databaseInitialized()) return false;
 		if (entry_id < 0 || entry_id >= logins.size()) return false;
@@ -167,7 +255,14 @@ public class ProgramPresenter {
 		return saveToDatabase();
 	}
 	
-	
+	/**
+	 * 
+	 * obtains the current TOTP 6-digit one time password from the given TOTP login entry
+	 * 
+	 * @param entry_id the id of the TOTP login entry
+	 * @return the current 6-digit one-time password for the login entry, or null if the login entry is not a TOTP login.
+	 * 
+	 */
 	public String getOneTimePassword(int entry_id) {
 		if (!databaseInitialized()) return null;
 		if (entry_id < 0 || entry_id >= logins.size()) return null;
@@ -181,10 +276,23 @@ public class ProgramPresenter {
 		} else return null;
 	}
 	
+	/**
+	 * return the time (in seconds) left, until the TOTP one-time codes are refreshed for new codes
+	 * 
+	 * @return the time (in seconds) left that the current TOTP codes are valid for.
+	 * 
+	 */
 	public static int getTimeTilNextTOTPRefresh() {
 		return 30 - (int) (Instant.now().getEpochSecond() % 30L);
 	}
 	
+	/**
+	 * verify that the input given conforms to a correct password string. A password must be of at least 7 characters, have at least 1 digit, at least 1 capital character, and at least 1 special symbol.
+	 * 
+	 * @param input to check against
+	 * @return true if the input matches the regex, false otherwise
+	 * 
+	 */
 	public static boolean validPassword(String password) {
 		if (password == null) return false;
 		if (password.length() <= 7) return false;
@@ -194,26 +302,61 @@ public class ProgramPresenter {
 		return true;
 	}
 	
+	/**
+	 * verify that the input given conforms to a correct domain string
+	 * 
+	 * @param input to check against
+	 * @return true if the input matches the regex, false otherwise
+	 * 
+	 */
 	public static boolean validDomain(String domain) {
 		if (domain == null) return false;
 		return Pattern.matches(DOMAIN_REGEX, domain);
 	}
 	
+	/**
+	 * verify that the input given conforms to a correct username or email string
+	 * 
+	 * @param input to check against
+	 * @return true if the input matches the regex, false otherwise
+	 * 
+	 */
 	public static boolean validUsernameOrEmail(String input) {
 		if (input == null) return false;
 		return Pattern.matches(USERNAME_REGEX, input) || Pattern.matches(EMAIL_REGEX, input);
 	}
 	
+	/**
+	 * verify that the input given conforms to a correct Base64 string
+	 * 
+	 * @param input to check against
+	 * @return true if the input matches the regex, false otherwise
+	 * 
+	 */
 	public static boolean validBase64(String input) {
 		if (input == null) return false;
 		return Pattern.matches(BASE64_REGEX, input);
 	}
 	
+	/**
+	 * verify that the input given conforms to a correct Base32 string
+	 * 
+	 * @param input to check against
+	 * @return true if the input matches the regex, false otherwise
+	 * 
+	 */
 	public static boolean validBase32(String input) {
 		if (input == null) return false;
 		return Pattern.matches(BASE32_REGEX, input);
 	}
 	
+	/**
+	 * verify that the input given conforms to a correct recovery key string
+	 * 
+	 * @param input to check against
+	 * @return true if the input matches the regex, false otherwise
+	 * 
+	 */
 	public static boolean validRecoveryKey(String input) {
 		if (input == null) return false;
 		return Pattern.matches(RECOVERY_KEY_REGEX, input);
