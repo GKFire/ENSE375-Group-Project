@@ -140,6 +140,7 @@ public class EntryView {
         
         // --- Korbin's addition ---
         
+        int num_recov_keys = 0;
         String username;
         do {
         	username = promptUserInput("New username/email (no spaces, '_' '-' '+' allowed in username): ");
@@ -159,7 +160,7 @@ public class EntryView {
         	int recov_key_index = 0;
         	while (entry.containsKey(ProgramPresenter.RECOVERY_KEY_PREFIX + String.valueOf(recov_key_index)))
         		current_recovery_keys.add(entry.get(ProgramPresenter.RECOVERY_KEY_PREFIX + String.valueOf(recov_key_index++)));
-        	
+        	num_recov_keys = current_recovery_keys.size();
         	out.println("For Existing Recovery Keys, type '-' if you want to remove the recovery key, enter in a new recovery key to replace, or leave blank to skip");
         	recov_key_index = 0;
         	
@@ -191,7 +192,7 @@ public class EntryView {
         }
         // --- End of Korbin's addition ---
 
-        if (changes.isEmpty()) 
+        if (changes.isEmpty() && num_recov_keys == 0) 
         {
             out.println("Nothing changed.");
             return false;
