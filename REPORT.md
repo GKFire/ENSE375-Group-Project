@@ -26,17 +26,19 @@
     - [4.2 Meeting 2](#42-meeting-2)
     - [4.3 Meeting 3](#43-meeting-3)
     - [4.4 Meeting 4](#44-meeting-4)
-- [5. Project Management](#project-management)
-- [6. Conclusion and Future Work](#conclusion-and-future-work)
-- [7. References](#references)
-- [8. Appendix](#appendix)
+    - [4.5 Meeting 5](#45-meeting-5)
+    - [4.6 Way of Working](#46-way-of-working)
+    - [4.7 Conflict Resolution](#47-conflict-resolution)
+- [5. Project Management](#5-project-management)
+- [6. Conclusion and Future Work](#6-conclusion-and-future-work)
+- [7. References](#7-references)
+- [8. Appendix](#8-appendix)
 ---
 
 ## 1. Introduction
 
 This project aims to relieve the pain experienced by users having to create and manage multiple accounts' passwords by offering a program the user can use to securely store their various passwords for these accounts that online services require. The program not just gives the user with a way to keep track of both the user's password to a website, but also allows the user to setup 2FA for their account through the use of a Time-based One-Time Password (TOTP), as well as keeping a record of the account's recovery keys in the event the user has difficulties logging into their 2FA secured account.
 
---- 
 ## 2. Design Problem
 
 ### 2.1 Problem Definition
@@ -133,7 +135,6 @@ Testing requirements create several testing constraints while building the proje
 - **State transition testing**: The testing will be performed in the application based on different states and transitions. 
 - **Use case testing**: This testing will be performed based on the user’s perspective.
 
----
 ## 3 Solution
 
 ### 3.1 Solution 1
@@ -153,16 +154,41 @@ Our solution 2 is the improved solution of Solution 1. It was also designed base
 This design can be easily tested for various reasons, such as all the Views can be tested with a mock presenter. Each view is small, so it can be checked alone to confirm whether it calls the right presenter method. All the components must be tested independently. Primary Key can be checked by encrypting and decrypting the known strings. HMACUtil function can be tested and verified by known TOTP test vectors. Presenter logic can be tested without any UI. The presenter never handles any input or output directly and can be tested by function calling methods. The user input is also isolated and it is easy to test. All these properties let us test each component by itself before even implementing them, So, it seems to be a better and improved version of Solution 1.
 
 ### 3.3 Final Solution
+![Solution 3 Class Diagram](PDFs/Diagrams/ENSE%20375%20-%20Solution%203%20Final%20Class%20Diagram.png)
 
+Our solution 3 is the improved version of solution 1 and solution 2. This design focuses on the improved modularity, testability and seperation of concerns. This solution has the four-view architecture, and each view is connected to the ProgramPresenter with a constructor and some dependent subviews which makes unit testing easier. HMACUtil was used for pure cryptographic operations such as HMAC_SHA_1, HOTP_SHA_1, ConvertStringKey and so on. Meanwhile, the timing-relating functionality was moved into the presenter also the login classes gained additional constructors accepting created and lastModified timestamps as long values with the use of formatted date getters which eliminates the use of abstract methods. Overall, this solution is easily testable, and the creation methods are much easier for us to use. It is better as it rejects bad input. This design checks the username, website, and password checked before even saving it where design 1 has no checks in it. The storage is much simpler in this design as there is no JSON dependency, and the key is checked or verified before the file is read. This design makes the responsibility even clearer and DatabaseManager now owns the keychecking, reading and writing and the views no longer have control with this. So, this design is comparartively better than the other 2 solution designs.
 #### 3.3.1 Components
+![Components Diagram](PDFs/images/components_diagram.png)
+
+The Main component starts the program, and the components like ProgramView, AuthView, ListView and EntryView shows the login screen, password list screen and login screen. ProgramPresenter deals with the Logic, Validation, saving password and TOTP codes. PrimaryKey derives, encrypts and decrypts the code. DatabaseManager reads and writes the encrypted file. Components like LoginEntry, TextLogin and TOTP login deal with the login data. HMACUtil deals with one-time passwords.
 
 #### 3.3.2 Environmental, Societal, Safety, and Economic Considerations
 
+**Environmental**: It runs on the user's computer, so we don't have to deal with servers or network traffic. So, the environmental cost is almost zero at this point.
+
+**Societal**: Since the application makes unique passwords and 2FA codes easy, it is also free of cost and the user's data will always stay within their device.
+
+**Safety**: The file is encrypted, secrets are kept within the device, also allows 3 login attempts and validates the inputs and prompts the user before deleting any passwords and if it fails to save any password, it will notify us.
+
+**Economic**: Since we used the free tools like JUnit, Maven and VS code, there are no license or hosting costs.
+
 #### 3.3.3 Test Cases and Results
+We wrote around 50 JUnit test cases for all the three components (Model, View and Presenter) using:
+- Path Testing
+- Data Flow Testing
+- BVT
+- ECT
+- Decision Tables
+- State Transition table testing
+- Use case Testing and Integration Testing.
+We have all the test cases written in the Testing.md File. We ran everything with mvn test.
 
 #### 3.3.4 Limitations
+• If the user forgets the master password, it cannot be recovered
+• The encryption is just basic: The key comes from the password only and there is no other random salt
+• It is a console app, so there is no search, no backup or auto-lock
+• Some of the tests designed are not automated yet.
 
----
 ## 4. Team Work
 
 ### 4.1 Meeting 1
@@ -170,45 +196,112 @@ This design can be easily tested for various reasons, such as all the Views can 
 Time: Thurs. Sept. 10th 2026, 12:45-12:55pm
 Agenda: Delegate work, have work completed by Wednesday
 
-| Team Member      | Previous Task | Progress        | Next Task                          |
-|------------------|---------------|-----------------|------------------------------------|
-| Korbin Wyssen    | N/A           | N/A             | Work on project business case docx |
-| Poojitha Dayalan | N/A           | N/A             | Assist on project business case    |
-| Adai Yisah       | N/A           | N/A             | Assist on project business case    |
+| **Team Member**      | **Previous Task** | **Completion State** | **Next Task**                      |
+| -------------------- | ----------------- | -------------------- | ---------------------------------- |
+| **Korbin Wyssen**    | N/A               | N/A                  | Work on project business case docx |
+| **Poojitha Dayalan** | N/A               | N/A                  | Assist on project business case    |
 
 ### 4.2 Meeting 2
 
 Time: Thurs. Sept. 17th 2026, 12:45-12:55pm
 Agenda: Review current task progress. Delegate tasks for next part
 
-| Team Member      | Previous Task                          | Progress       | Next Task                          |
-|------------------|----------------------------------------|----------------|------------------------------------|
-| Korbin Wyssen    | Work on project business case docx     | 100%           | Section 2.2.1 Functions            |
-| Poojitha Dayalan | assist on project business case        | 100%           | Section 2.2.3 Constraints          |
-| Adai Yisah       | assist on project business case        | Missed         | Section 2.2.3 Objectives           |
+| **Team Member**      | **Previous Task**                  | **Completion State** | **Next Task**             |
+| -------------------- | ---------------------------------- | -------------------- | ------------------------- |
+| **Korbin Wyssen**    | Work on project business case docx | 100.00%              | Section 2.2.1 Functions   |
+| **Poojitha Dayalan** | Assist on project business case    | 100.00%              | Section 2.2.3 Constraints |
 
 ### 4.3 Meeting 3
 
 Time: Wed. Sept. 23rd 2026 10:00am-10:30am
 Agenda: Update on task progress, finalized section 2.2 and sub-sections
 
-| Team Member      | Previous Task               | Progress       | Next Task                          |
-|------------------|-----------------------------|----------------|------------------------------------|
-| Korbin Wyssen    | Section 2.2.1 Functions     | Completed      | TBD                                |
-| Poojitha Dayalan | Section 2.2.3 Constraints   | Completed      | TBD                                |
-| Adai Yisah       | Section 2.2.3 Objectives    | Completed      | TBD                                |
+| **Team Member**      | **Previous Task**         | **Completion State** | **Next Task**                                   |
+| -------------------- | ------------------------- | -------------------- | ----------------------------------------------- |
+| **Korbin Wyssen**    | Section 2.2.1 Functions   | 100.00%              | Models and Presenter Implementation and Testing |
+| **Poojitha Dayalan** | Section 2.2.3 Constraints | 100.00%              | Views Implementation and Testing                |
 
 ### 4.4 Meeting 4
 
----
-## 5. Project Management
+Agenda: Update on task progress, finalize implementation and integration between components
 
----
+| **Team Member**      | **Previous Task**                               | **Completion State** | **Next Task**                                          |
+| -------------------- | ----------------------------------------------- | -------------------- | ------------------------------------------------------ |
+| **Korbin Wyssen**    | Models and Presenter Implementation and Testing | 85.00%               | Finish Implementation and Testing. Revise integrations |
+| **Poojitha Dayalan** | Views Implementation and Testing                | 100.00%              | Testing documentation and Report                       |
+
+### 4.5 Meeting 5
+
+Agenda: Update on task progress, finalize project report
+
+| **Team Member**      | **Previous Task**                                      | **Completion State** | **Next Task**                                             |
+| -------------------- | ------------------------------------------------------ | -------------------- | --------------------------------------------------------- |
+| **Korbin Wyssen**    | Finish Implementation and Testing. Revise integrations | 100.00%              | Presentation. Assist on Testing documentation and Report. |
+| **Poojitha Dayalan** | Testing documentation and Report                       | 100.00%              | N/A                                                       |
+Every member also takes part in reviews so that no part of the code is understood by only one person.
+
+### 4.6 Way of working
+• Weekly team discussion in discord, plus the weekly progress meeting with the instructor.
+• Git workflow: small, frequent commits; feature branches merged by pull request after at least one teammate reviews it.
+• TDD discipline: the failing test is committed before or together with the code that makes it pass.
+• Communication channel: Discord and email
+
+### 4.7 Conflict resolution
+1. Discuss the disagreement directly and focus on the design or requirement, not the person.
+2. If still unresolved, compare the options using the evaluation criteria.
+3. If still unresolved, ask the instructor or lab instructor to advise.
+
+
+## 5. Project Management
+![Project Gantt Chart](PDFs/Diagrams/Online%20Gantt%2020261123.png)
+
+| **Deliverable**                                       | **Report section**   | **Due**                      | **Weight** | **Status** |
+| ----------------------------------------------------- | -------------------- | ---------------------------- | ---------- | ---------- |
+| Problem Definition                                    | 2.1                  | Sept 17 (week 3)             | 10.00%     | Completed  |
+| Design Constraints and Requirements                   | 2.2                  | Sept 24 (week 4)             | 10.00%     | Completed  |
+| Iterative design (Solutions 1 and 2)                  | 3.1 to 3.2           | Oct 08 (week 6)              | 10.00%     | Completed  |
+| Final design (Solution 3), implementation and testing | 3.3                  | Dec 03 (week 13)             | 60.00%     | Completed  |
+| Teamwork and communication                            | 4 to 5               | Updated with every component | 10.00%     |            |
+| Final submission                                      | All, plus TESTING.md | 2026-12-07 23:59             |            |            |
+
+| **Task**                         | **Owner**                        |
+| -------------------------------- | -------------------------------- |
+| Business Case Definition         | Poojitha Dayalan & Korbin Wyssen |
+| Problem Definition               | Korbin Wyssen                    |
+| Requirement Elicitation          | Poojitha Dayalan                 |
+| Class diagram and design review  | Korbin Wyssen                    |
+| View layer and view unit tests   | Poojitha Dayalan                 |
+| Presenter, encryption, TOTP      | Korbin Wyssen                    |
+| Model and database               | Korbin Wyssen                    |
+| Integration and validation tests | Poojitha Dayalan & Korbin Wyssen |
+| REPORT.md and TESTING.md         | Poojitha Dayalan & Korbin Wyssen |
+
+| **Risk**                                   | **Likelihood** | **Impact** | **Mitigation**                                                        |
+| ------------------------------------------ | -------------- | ---------- | --------------------------------------------------------------------- |
+| A teammate is unavailable near a deadline  | Medium         | High       | Shared code ownership, pull-request reviews, early internal deadlines |
+| Encryption or TOTP is harder than expected | Medium         | High       | Build and test HMACUtil against the RFC test vectors first            |
+| Tests become too tightly tied to the code  | Medium         | Medium     | Test behavior through the public methods only                         |
+| Merge conflicts                            | Medium         | Low        | Small branches, frequent merges                                       |
+
 ## 6. Conclusion and Future Work
 
----
+Over the span of 4 months, we have worked together to deliver a secure solution that we believe meets both our standards and our expectations. Our solution fulfills majority of the functional requirements we set out for the solution to support (only login filtering was not implemented), meets the objectives, and satisfies the constraints defined.​
+
+
+Potential Future Work:
+- Implementation of Login Filtering​
+- Graphical User Interface​
+- Importing and Exporting of Login Information for transferring between password managers​
+- Auto-backup of database​
+- Copy-to-clipboard​
+- QR code support (extension of GUI feature)​
+
 ## 7. References
 
----
+
 ## 8. Appendix
----
+
+HTOP: An HMAC-Based One-Time Password Algorithm. [https://www.rfc-editor.org/info/rfc4226/](https://www.rfc-editor.org/info/rfc4226/)
+
+
+TOTP: Time-Based One-Time Password Algorithm. [https://www.rfc-editor.org/info/rfc6238/](https://www.rfc-editor.org/info/rfc6238/)
