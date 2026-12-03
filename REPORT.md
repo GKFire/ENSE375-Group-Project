@@ -3,7 +3,6 @@
 ## Team Members
  - Poojitha Dayalan
  - Korbin Wyssen
- - Adai Yisah
 
 ## Table of contents
 - [1. Introduction](#1-introduction)
