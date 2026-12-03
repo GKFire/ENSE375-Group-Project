@@ -1,4 +1,11 @@
 # ENSE375-Group-Project
+The presentation.pptx is better for it's maintaining of the high-quality image embeds (the pdf export are downscaled and hard to read)
+
+
+The `TESTING.md` is recommended
+
+
+The Project Report.docx is recommended over the `REPORT.md`, as the docx has the table and figure lists along with captions for both.
 
 ## Importing the program
 - Java 17 or newer
